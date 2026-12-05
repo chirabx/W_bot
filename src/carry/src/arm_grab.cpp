@@ -17,7 +17,7 @@ void try_grab()
     int init_1_pos[3] = {0, 3650, -3500}; // 移动到抓取点
     arm.armSetAbsSteps(init_1_pos);
 
-    ros::Duration(3.0).sleep();
+    ros::Duration(1.5).sleep();
     ROS_INFO("Grab woods!!!!!!");
 
     arm.armSetValve(false); // 关气阀，完成吸取
@@ -25,7 +25,7 @@ void try_grab()
     ROS_INFO("Move to end pos!!!!!!");
     int end_pos[3] = {0, 6000, 0};
     arm.armSetAbsSteps(end_pos); // 抬起机械臂
-    ros::Duration(3.0).sleep();
+    ros::Duration(1.5).sleep();
 }
 
 int main(int argc, char **argv)
@@ -47,6 +47,12 @@ int main(int argc, char **argv)
     }
 
     ros::Duration(1.0).sleep(); // 等待初始化完成
+
+    // 下发运行速度/加速度（0x13）：默认 3200/3200 → 6000/12000
+    Mini2_ARM::cmd_arm_run_parameter_struct para;
+    para.run_speed = 8000;
+    para.run_acc   = 20000;
+    arm.armSetRunPara(&para);
 
     // 直接执行抓取逻辑
     try_grab();
