@@ -10,11 +10,11 @@ void try_loose()
 
     int release_pos[3] = {0, 0, -5750};
     arm.armSetAbsSteps(release_pos);
-    ros::Duration(3.0).sleep();
+    ros::Duration(2.0).sleep();
     arm.armSetValve(true);
     arm.armSetPump(false);
     
-    ros::Duration(2.0).sleep();
+    ros::Duration(1.0).sleep();
     int release_pos_1[3] = {0, 6000, 0};
     arm.armSetAbsSteps(release_pos_1);
     //ros::Duration(2.0).sleep();
@@ -30,6 +30,12 @@ int main(int argc, char** argv) {
     char portname[20];
     sprintf(portname, "/dev/arm");
     arm.init(portname, 115200);
+
+    // 下发运行速度/加速度（0x13）
+    Mini2_ARM::cmd_arm_run_parameter_struct para;
+    para.run_speed = 8000;
+    para.run_acc   = 20000;
+    arm.armSetRunPara(&para);
 
     //ROS_INFO("Starting arm reset process...");
 
