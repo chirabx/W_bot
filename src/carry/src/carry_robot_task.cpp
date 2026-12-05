@@ -473,19 +473,20 @@ int main(int argc, char **argv)
         return 1; // 初始化失败则退出，防止后续盲目运行
     }
 
+   
     ROS_INFO("Robot startup: Moving arm to initial position...");
     int release_pos[3] = {0, 6000, 0};
     arm.armSetAbsSteps(release_pos);
 
-    // 强烈建议在此处加上延时（例如3~4秒），确保机械臂运动到位后再让底盘起步
-    //ros::Duration(4.0).sleep();
+     // 等机械臂到达初始位置（新速度下约 1.5s）
+    ros::Duration(2.0).sleep();
     ROS_INFO("Arm reached initial position. Starting robot movement.");
     arm.close();
 
     // reset
-    Move_safe(g_pub, 0.1, 0.0, 10);
-    Move_safe(g_pub, 0.0, 0.3, 35);
-    Move_safe(g_pub, 0.3, 0.0, 60);
+    // Move_safe(g_pub, 0.1, 0.0, 10);
+    // Move_safe(g_pub, 0.0, 0.5, 60);
+    // Move_safe(g_pub, 0.5, 0.0, 60);
     // 导航至桌子左侧前
     Move2goal(ac, 2.16, 0.11, -0.04); // jiao du=0 y=0.11 0.09  0.05 0.08 x=2.12
     system("roslaunch carry print_id.launch");
@@ -501,7 +502,7 @@ int main(int argc, char **argv)
     if (tagid == 1) // 如果识别到为一号物块
     {
         ROS_INFO("Grab the tag1");
-        Move_safe(g_pub, -0.1, 0.0, 30); // 后退30cm
+        Move_safe(g_pub, -0.5, 0.0, 10); // 后退30cm
         //Move1goal(ac, 2.20, 1.5, 1.57);//导航至左边位置
         //ros::Duration(1.0).sleep();
         Move2goal(ac, tag1_put_x, tag1_put_y, 1.57); // 1.57
@@ -516,8 +517,8 @@ int main(int argc, char **argv)
         Move2goal(ac, 2.20, 0.12, 0); // 2.12,0.13  2.20 0.12
         ROS_INFO("Grab the tag2");
         system("roslaunch carry print_id.launch");
-        Move_safe(g_pub, -0.1, 0.0, 30); // 后退30cm
-        Move1goal(ac, 2.20, 1.5, 1.57);//导航至左边位置
+        Move_safe(g_pub, -0.5, 0.0, 10); // 后退30cm
+        // Move1goal(ac, 2.20, 1.6, 1.57);//导航至左边位置
         ros::Duration(1.0).sleep();
         // Move_safe(pub, 0, 0.1, 20); // 左移20cm
 
@@ -529,16 +530,17 @@ int main(int argc, char **argv)
         // 【新增】雷达辅助微调（目标距离 0.55m，请根据实际情况修改）
         align_with_wall(g_pub, 0.55);
         system("roslaunch carry arm_put.launch");
+        Move_safe(g_pub, -0.5, 0.0, 10); // 后退30cm
         // Move_safe(pub, 0.0, -0.1, 30); // 右移30cm
     }
 
     else if (tagid == 2) // 如果识别到为二号物块
     {
         ROS_INFO("Grab the tag2");
-        Move_safe(g_pub, -0.1, 0.0, 30); // 后退30cm
-        Move1goal(ac, 2.20, 1.5, 1.57);//导航至左边位置  
+        Move_safe(g_pub, -0.5, 0.0, 10); // 后退30cm
+        // Move1goal(ac, 2.20, 1.6, 1.57);//导航至左边位置  
 
-        ros::Duration(1.0).sleep();
+        ros::Duration(1.0).sleep(); 
         // 导航至二号物块放置区并放置
         Move2goal(ac, tag2_put_x, tag2_put_y, 1.57);
         // Move_safe(pub, 0.0, 0.1, 10); // 左移10cm
@@ -547,15 +549,16 @@ int main(int argc, char **argv)
         // 【新增】雷达辅助微调（目标距离 0.55m，请根据实际情况修改）
         align_with_wall(g_pub, 0.55);
         system("roslaunch carry arm_put.launch");
+        Move_safe(g_pub, -0.5, 0.0, 10); // 后退30cm
         // Move_safe(pub, 0.0, -0.1, 30); // 右移30cm
 
         // 导航至一号物块前并抓取
-        Move2goal(ac, 2.16, 0.11, 0); // y=0.13,0.10    2.12 0.07 0.09
+        Move2goal(ac, 2.16, 0.08, 0); // y=0.13,0.10    2.12 0.07 0.09
         ROS_INFO("Grab the tag1");
         system("roslaunch carry print_id.launch");
-        Move_safe(g_pub, -0.1, 0.0, 30); // 后退30cm
+        Move_safe(g_pub, -0.5, 0.0, 10); // 后退30cm
         
-        //Move1goal(ac, 2.20, 1.5, 1.57);//导航至左边位置
+        // Move1goal(ac, 2.20, 1.5, 1.57);//导航至左边位置
         //ros::Duration(1.0).sleep();
         // Move_safe(pub, 0, 0.1, 20); // 左移20cm
 
@@ -567,6 +570,7 @@ int main(int argc, char **argv)
         // 【新增】雷达辅助微调（目标距离 0.55m，请根据实际情况修改）
         align_with_wall(g_pub, 0.55); 
         system("roslaunch carry arm_put.launch");
+        Move_safe(g_pub, -0.5, 0.0, 10); // 后退30cm
         // Move_safe(pub, 0.0, -0.1, 30); // 右移30cm
     }
 
@@ -582,7 +586,7 @@ int main(int argc, char **argv)
         int reset_coords[3] = {0, 0, 0};
         arm.armSetAbsSteps(reset_coords); // 驱动机械臂移动到绝对坐标 (0, 0, 0)
         
-        //ros::Duration(3.0).sleep();       // 延时等待机械臂移动到位
+        ros::Duration(2.0).sleep();       // 延时等待机械臂移动到位
         arm.close();                      // 安全关闭串口
         ROS_INFO("Arm coordinate reset to (0,0,0) completed.");
     }
@@ -590,8 +594,8 @@ int main(int argc, char **argv)
     {
         ROS_ERROR("Failed to re-initialize arm for coordinate reset!");
     }
-    Move_safe(g_pub, 0.0, -0.1, 60);
-    Move_safe(g_pub, -0.1, 0.0, 40);//30
+    // Move_safe(g_pub, 0.0, -0.5, 10);
+    // Move_safe(g_pub, -0.5, 0.0, 10);//3Move_safe0
     if (ac.getState() == actionlib::SimpleClientGoalState::SUCCEEDED)
     {
         ROS_INFO("Back !!!!");
